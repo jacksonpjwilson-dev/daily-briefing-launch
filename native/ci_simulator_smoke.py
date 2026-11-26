@@ -34,9 +34,9 @@ if phone['state'] != 'Booted':
 run('xcrun', 'simctl', 'bootstatus', udid, '-b', timeout=240)
 app = Path(__file__).resolve().parent / 'DerivedData/Build/Products/Debug-iphonesimulator/DailyBriefing.app'
 run('xcrun', 'simctl', 'install', udid, str(app), timeout=180)
-launch = run('xcrun', 'simctl', 'launch', udid, 'com.example.DailyBriefing', timeout=90)
+launch = run('xcrun', 'simctl', 'launch', udid, 'com.dailybriefing.7hl7y5sp24', timeout=90)
 print(launch, flush=True)
-match = re.search(r'com\.example\.DailyBriefing:\s*(\d+)', launch)
+match = re.search(r'com\.dailybriefing\.7hl7y5sp24:\s*(\d+)', launch)
 assert match, 'simctl did not return the launched app PID'
 pid = int(match.group(1))
 # Simulator apps are host macOS processes. Check the exact launched PID, not a

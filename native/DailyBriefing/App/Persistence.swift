@@ -43,7 +43,7 @@ struct HistoryMigrationPlan: SchemaMigrationPlan {
 enum Persistence {
     static func container(cloud: Bool = false, url: URL? = nil, inMemory: Bool = false) throws -> ModelContainer {
         let schema = Schema(versionedSchema: HistorySchemaV2.self)
-        let database: ModelConfiguration.CloudKitDatabase = cloud ? .private("iCloud.com.example.DailyBriefing") : .none
+        let database: ModelConfiguration.CloudKitDatabase = cloud ? .private("iCloud.com.dailybriefing.7hl7y5sp24") : .none
         let configuration: ModelConfiguration
         if let url { configuration = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: database) }
         else { configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: database) }

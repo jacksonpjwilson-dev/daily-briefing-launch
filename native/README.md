@@ -8,9 +8,38 @@ This is an additive native implementation in `jacksonpjwilson-dev/daily-briefing
 2. Select the **DailyBriefing** scheme and an iPhone simulator running iOS 17 or later. Build and run. The watch app targets watchOS 10 or later.
 3. In Settings → Calendars & permissions, explicitly authorize calendars and select contributing calendars. Choose a work calendar, or add a manual shift. Calendar access is read only. Google calendars appear after being synchronized with Apple Calendar in iOS Settings.
 4. Select **Apply settings & refresh**. Today and History now use SwiftData; subsequent launches can read the saved briefing offline.
-5. For physical devices and working widgets, set your development team on all four targets and replace the example bundle identifiers and App Group. See signing below. Install the companion watch app on a paired Watch; refresh on iPhone after pairing.
+5. For physical devices and working widgets, use the configured development team and stable bundle identifiers and App Group. See signing below. Install the companion watch app on a paired Watch; refresh on iPhone after pairing.
 
 No credentials are needed for manual scheduling, local persistence, calendar/reminders integration, speech, RSS news, or public NOAA aviation reports. Network availability and source terms still apply.
+
+## Local iPhone deployment
+
+Run `python3 ci/deploy-iphone.py` from the repository root after application
+changes. For an explicitly requested first installation or reinstall, use
+`python3 ci/deploy-iphone.py --initial`. The workflow validates the project,
+runs package tests, signs all four targets, installs the update in place and
+checks that its launched process survives 20 seconds. This establishes launch
+survival; interactive feature acceptance remains in the device checklist.
+
+The configured team is `7HL7Y5SP24`, the base identifier is
+`com.dailybriefing.7hl7y5sp24`, and the shared group is
+`group.com.dailybriefing.7hl7y5sp24`. Keep these identities stable for updates.
+The placeholder base identifier was unavailable when registering with Apple.
+The paired iPhone 16 Plus is selected by default. Set
+`DAILY_BRIEFING_DEVICE_UDID` to explicitly select a different phone.
+
+CoreDevice uses the available paired connection, including wireless.
+Wireless records are preferred when exposed, with wired USB as fallback.
+Exit 75 reports deployment pending when the phone is unavailable.
+Unchanged app sources and documentation-only edits skip deployment.
+Logs and deployment state stay under `native/artifacts/iphone-deployment`.
+Signed build products stay under `native/DerivedData/PhysicalDevice`.
+
+The approved glass newspaper icon and opening animation are local app resources.
+The original icon is preserved under `native/Artwork/`. The unchanged MP4 plays
+once per cold launch, with its first frame also used by the static native launch
+screen. Playback failure falls back to the existing app. Returning from the
+background does not restart the opening.
 
 ## Implemented
 
@@ -36,7 +65,7 @@ P0 local hardening is implemented in place; see the current checklist in [PRODUC
 
 The checked-in project is generated reproducibly by `python3 native/generate_project.py` without XcodeGen or external dependencies. Commit generated output together with generator changes. `python3 native/validate_project.py` verifies project references, source target membership, plists, schemes, and reproducibility.
 
-Replace `com.example.DailyBriefing`, `group.com.example.DailyBriefing`, and `iCloud.com.example.DailyBriefing` consistently in the generator and Swift sources. Regenerate the project. Configure your team and provisioning in Xcode. The default entitlements include only the shared App Group; enable it on app and extension identifiers. The iPhone and Watch each have their own local group container; WatchConnectivity transfers the snapshot between devices.
+The generator and Swift sources use the deployment identities above, including the optional `iCloud.com.dailybriefing.7hl7y5sp24` container identifier. Team and automatic signing are configured on all four targets. Regenerate the project after changing its generator. The default entitlements include only the shared App Group; enable it on app and extension identifiers. The iPhone and Watch each have their own local group container; WatchConnectivity transfers the snapshot between devices.
 
 **WeatherKit:** enable WeatherKit on the iOS App ID, add its entitlement, and set `WeatherKitConfigured` to `True` in the generator before regenerating the project. `Resources/OptionalCloudWeather.entitlements` is an example containing both WeatherKit and CloudKit. Use only the capabilities you actually configure. Use the WeatherKit-provided attribution/legal link in the weather section. The weather card loads the WeatherKit-provided Apple Weather attribution mark and links to its legal page; verify placement against Apple's current branding requirements before release.
 
@@ -44,7 +73,7 @@ Replace `com.example.DailyBriefing`, `group.com.example.DailyBriefing`, and `iCl
 
 **Widgets/Watch/Live Activities:** configure App Groups and install signed targets. Live Activities require the system setting and the existing `NSSupportsLiveActivities` flag. Watch delivery requires a paired, activated WatchConnectivity session and installed companion app.
 
-**Distribution:** supply a production 1024×1024 app icon and watch icons, set your bundle IDs/team, verify privacy labels against your actual provider/analytics behavior, verify WeatherKit branding, test accessibility and permission revocation on devices, and validate archive signing before App Store submission. Existing website image assets remain available and unchanged; no production app icon is claimed in this implementation.
+**Distribution:** verify the approved iPhone icon and supply watch icons, set your bundle IDs/team, verify privacy labels against your actual provider/analytics behavior, verify WeatherKit branding, test accessibility and permission revocation on devices, and validate archive signing before App Store submission. Existing website image assets remain available and unchanged; the approved glass newspaper iPhone icon is now bundled.
 
 ## Provider contracts
 

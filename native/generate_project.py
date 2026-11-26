@@ -19,31 +19,33 @@ app = dict(base, CFBundleDisplayName='Daily Briefing', LSRequiresIPhoneOS=True,
     NSCalendarsFullAccessUsageDescription='Include events from calendars you select in your daily briefing.',
     NSRemindersFullAccessUsageDescription='Include your outstanding reminders in your briefing.',
     NSLocationWhenInUseUsageDescription='Request weather near your current location.',
-    BGTaskSchedulerPermittedIdentifiers=['com.example.DailyBriefing.refresh'],
+    BGTaskSchedulerPermittedIdentifiers=['com.dailybriefing.7hl7y5sp24.refresh'],
     UIBackgroundModes=['fetch','audio'], NSSupportsLiveActivities=True, WeatherKitConfigured=False,
-    UILaunchScreen={}, UISupportedInterfaceOrientations=['UIInterfaceOrientationPortrait'],
+    UILaunchStoryboardName='LaunchScreen', UISupportedInterfaceOrientations=['UIInterfaceOrientationPortrait'],
     CFBundleURLTypes=[{'CFBundleURLName':'DailyBriefing','CFBundleURLSchemes':['dailybriefing']}])
 plist(SOURCE/'Resources/App-Info.plist', app)
 plist(SOURCE/'Resources/Widgets-Info.plist', dict(base, CFBundleDisplayName='Daily Briefing Widgets', NSExtension={'NSExtensionPointIdentifier':'com.apple.widgetkit-extension'}))
-plist(SOURCE/'Resources/Watch-Info.plist', dict(base, CFBundleDisplayName='Daily Briefing', WKApplication=True, WKCompanionAppBundleIdentifier='com.example.DailyBriefing'))
+plist(SOURCE/'Resources/Watch-Info.plist', dict(base, CFBundleDisplayName='Daily Briefing', WKApplication=True, WKCompanionAppBundleIdentifier='com.dailybriefing.7hl7y5sp24'))
 plist(SOURCE/'Resources/WatchWidgets-Info.plist', dict(base, CFBundleDisplayName='Briefing Smart Stack', NSExtension={'NSExtensionPointIdentifier':'com.apple.widgetkit-extension'}))
-group = {'com.apple.security.application-groups':['group.com.example.DailyBriefing']}
+group = {'com.apple.security.application-groups':['group.com.dailybriefing.7hl7y5sp24']}
 plist(SOURCE/'Resources/App.entitlements', group)
 plist(SOURCE/'Resources/Extension.entitlements', group)
 # Optional capabilities are deliberately not included in the default signing configuration.
 plist(SOURCE/'Resources/OptionalCloudWeather.entitlements', dict(group, **{
-    'com.apple.developer.icloud-container-identifiers':['iCloud.com.example.DailyBriefing'],
+    'com.apple.developer.icloud-container-identifiers':['iCloud.com.dailybriefing.7hl7y5sp24'],
     'com.apple.developer.icloud-services':['CloudKit'], 'com.apple.developer.weatherkit': True}))
 plist(SOURCE/'Resources/PrivacyInfo.xcprivacy', {
     'NSPrivacyTracking':False, 'NSPrivacyTrackingDomains':[], 'NSPrivacyCollectedDataTypes':[],
     'NSPrivacyAccessedAPITypes':[{'NSPrivacyAccessedAPIType':'NSPrivacyAccessedAPICategoryUserDefaults',
         'NSPrivacyAccessedAPITypeReasons':['CA92.1','1C8F.1']}]
 })
-files = sorted(SOURCE.rglob('*.swift')) + [SOURCE/'Resources/PrivacyInfo.xcprivacy']
+app_resources = [SOURCE/'Resources/Assets.xcassets', SOURCE/'Resources/Opening.mp4', SOURCE/'Resources/LaunchScreen.storyboard']
+files = sorted(SOURCE.rglob('*.swift')) + [SOURCE/'Resources/PrivacyInfo.xcprivacy'] + app_resources
 refs = {}
 for path in files:
     rel = path.relative_to(ROOT).as_posix()
-    filetype = 'sourcecode.swift' if path.suffix == '.swift' else 'text.xml'
+    filetype = {'.swift':'sourcecode.swift', '.xcassets':'folder.assetcatalog',
+                '.mp4':'video.mp4', '.storyboard':'file.storyboard'}.get(path.suffix, 'text.xml')
     refs[rel] = obj('file:'+rel, f'isa = PBXFileReference; lastKnownFileType = {filetype}; path = {q(rel)}; sourceTree = SOURCE_ROOT;')
 configs = ['Debug','Release']
 def configlist(name, common, extra=None):
@@ -57,10 +59,10 @@ def configlist(name, common, extra=None):
     return obj(name+':configlist', f'isa = XCConfigurationList; buildConfigurations = {array(ids)}; defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;')
 core = [p.relative_to(ROOT).as_posix() for p in sorted((SOURCE/'Core').glob('*.swift'))] + ['DailyBriefing/Shared/SharedSnapshot.swift']
 target_defs = {
-    'DailyBriefing': {'sources': core + ['DailyBriefing/Shared/ShiftActivityAttributes.swift'] + [p.relative_to(ROOT).as_posix() for p in files if p.suffix=='.swift' and p.parent.name in ['App','Services','Views']], 'type':'com.apple.product-type.application','ext':'app','bundle':'com.example.DailyBriefing','info':'App','watch':False},
-    'DailyBriefingWidgets': {'sources': core + ['DailyBriefing/Shared/ShiftActivityAttributes.swift','DailyBriefing/Widgets/BriefingWidgets.swift'], 'type':'com.apple.product-type.app-extension','ext':'appex','bundle':'com.example.DailyBriefing.widgets','info':'Widgets','watch':False},
-    'DailyBriefingWatch': {'sources': core + ['DailyBriefing/Watch/DailyBriefingWatchApp.swift'], 'type':'com.apple.product-type.application','ext':'app','bundle':'com.example.DailyBriefing.watchkitapp','info':'Watch','watch':True},
-    'DailyBriefingWatchWidgets': {'sources': core + ['DailyBriefing/Watch/WatchWidget.swift'], 'type':'com.apple.product-type.app-extension','ext':'appex','bundle':'com.example.DailyBriefing.watchkitapp.widgets','info':'WatchWidgets','watch':True},
+    'DailyBriefing': {'sources': core + ['DailyBriefing/Shared/ShiftActivityAttributes.swift'] + [p.relative_to(ROOT).as_posix() for p in files if p.suffix=='.swift' and p.parent.name in ['App','Services','Views']], 'type':'com.apple.product-type.application','ext':'app','bundle':'com.dailybriefing.7hl7y5sp24','info':'App','watch':False},
+    'DailyBriefingWidgets': {'sources': core + ['DailyBriefing/Shared/ShiftActivityAttributes.swift','DailyBriefing/Widgets/BriefingWidgets.swift'], 'type':'com.apple.product-type.app-extension','ext':'appex','bundle':'com.dailybriefing.7hl7y5sp24.widgets','info':'Widgets','watch':False},
+    'DailyBriefingWatch': {'sources': core + ['DailyBriefing/Watch/DailyBriefingWatchApp.swift'], 'type':'com.apple.product-type.application','ext':'app','bundle':'com.dailybriefing.7hl7y5sp24.watchkitapp','info':'Watch','watch':True},
+    'DailyBriefingWatchWidgets': {'sources': core + ['DailyBriefing/Watch/WatchWidget.swift'], 'type':'com.apple.product-type.app-extension','ext':'appex','bundle':'com.dailybriefing.7hl7y5sp24.watchkitapp.widgets','info':'WatchWidgets','watch':True},
 }
 products = {}
 for name,t in target_defs.items():
@@ -77,7 +79,12 @@ for name,t in target_defs.items():
         builds.append(obj(name+':build:'+path, f'isa = PBXBuildFile; fileRef = {refs[path]};'))
     sources = obj(name+':sources', f'isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = {array(builds)}; runOnlyForDeploymentPostprocessing = 0;')
     resource = obj(name+':privacy', f'isa = PBXBuildFile; fileRef = {refs["DailyBriefing/Resources/PrivacyInfo.xcprivacy"]};')
-    resources = obj(name+':resources', f'isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ({resource},); runOnlyForDeploymentPostprocessing = 0;')
+    resource_builds = [resource]
+    if name == 'DailyBriefing':
+        for path in app_resources:
+            rel = path.relative_to(ROOT).as_posix()
+            resource_builds.append(obj(name+':resource:'+rel, f'isa = PBXBuildFile; fileRef = {refs[rel]};'))
+    resources = obj(name+':resources', f'isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = {array(resource_builds)}; runOnlyForDeploymentPostprocessing = 0;')
     frameworks = obj(name+':frameworks', 'isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;')
     phases = [sources, frameworks, resources]; deps=[]
     if name == 'DailyBriefing':
@@ -87,12 +94,13 @@ for name,t in target_defs.items():
         phases += [embed(name,'DailyBriefingWatchWidgets',13)]; deps += [dependency(name,'DailyBriefingWatchWidgets')]
     settings = {'PRODUCT_NAME':'$(TARGET_NAME)', 'PRODUCT_BUNDLE_IDENTIFIER':t['bundle'], 'INFOPLIST_FILE':f'DailyBriefing/Resources/{t["info"]}-Info.plist',
         'GENERATE_INFOPLIST_FILE':'NO', 'SWIFT_VERSION':'5.0','SWIFT_STRICT_CONCURRENCY':'targeted',
-        'CODE_SIGN_STYLE':'Automatic', 'CODE_SIGN_ENTITLEMENTS':'DailyBriefing/Resources/App.entitlements' if name=='DailyBriefing' else 'DailyBriefing/Resources/Extension.entitlements',
+        'CODE_SIGN_STYLE':'Automatic', 'DEVELOPMENT_TEAM':'7HL7Y5SP24', 'CODE_SIGN_ENTITLEMENTS':'DailyBriefing/Resources/App.entitlements' if name=='DailyBriefing' else 'DailyBriefing/Resources/Extension.entitlements',
         'SDKROOT':'watchos' if t['watch'] else 'iphoneos', 'TARGETED_DEVICE_FAMILY':'4' if t['watch'] else '1',
         'SUPPORTED_PLATFORMS':'watchos watchsimulator' if t['watch'] else 'iphoneos iphonesimulator',
         'WATCHOS_DEPLOYMENT_TARGET':'10.0','IPHONEOS_DEPLOYMENT_TARGET':'17.0',
         'SKIP_INSTALL':'NO' if name=='DailyBriefing' else 'YES', 'ENABLE_USER_SCRIPT_SANDBOXING':'YES',
         'LD_RUNPATH_SEARCH_PATHS':'$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks'}
+    if name == 'DailyBriefing': settings['ASSETCATALOG_COMPILER_APPICON_NAME'] = 'AppIcon'
     if t['ext']=='appex': settings['APPLICATION_EXTENSION_API_ONLY']='YES'
     cl = configlist(name, settings)
     obj(name+':target', f'isa = PBXNativeTarget; buildConfigurationList = {cl}; buildPhases = {array(phases)}; buildRules = (); dependencies = {array(deps)}; name = {q(name)}; productName = {q(name)}; productReference = {products[name]}; productType = {q(t["type"])};')

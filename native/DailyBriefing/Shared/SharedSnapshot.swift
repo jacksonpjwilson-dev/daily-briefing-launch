@@ -1,7 +1,7 @@
 import Foundation
 
 enum SharedSnapshot {
-    static let groupID = "group.com.example.DailyBriefing"
+    static let groupID = "group.com.dailybriefing.7hl7y5sp24"
     private static var store: SharedCacheStore? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID).map { SharedCacheStore(directory: $0) }
     }

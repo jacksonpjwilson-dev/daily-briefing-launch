@@ -5,6 +5,8 @@ import BackgroundTasks
 @preconcurrency import UserNotifications
 
 @main @MainActor struct DailyBriefingApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var showingOpening = true
     @State private var settings: SettingsStore
     @State private var controller: BriefingController?
     private let container: ModelContainer?
@@ -22,18 +24,34 @@ import BackgroundTasks
     }
     var body: some Scene {
         WindowGroup {
-            if let container, let controller {
-                RootView(controller: controller, settings: settings)
-                    .modelContainer(container)
-                    .preferredColorScheme(settings.value.appearance == "dark" ? .dark : settings.value.appearance == "light" ? .light : nil)
-            } else {
-                ContentUnavailableView {
-                    Label("Storage needs attention", systemImage: "externaldrive.badge.exclamationmark")
-                } description: {
-                    Text(startupError ?? "Could not open the briefing store. Your data has not been deleted.")
-                } actions: {
-                    Button("Use local storage on next launch") { settings.value.cloudSync = false }
+            ZStack {
+                if let container, let controller {
+                    RootView(controller: controller, settings: settings)
+                        .modelContainer(container)
+                        .preferredColorScheme(settings.value.appearance == "dark" ? .dark : settings.value.appearance == "light" ? .light : nil)
+                } else {
+                    ContentUnavailableView {
+                        Label("Storage needs attention", systemImage: "externaldrive.badge.exclamationmark")
+                    } description: {
+                        Text(startupError ?? "Could not open the briefing store. Your data has not been deleted.")
+                    } actions: {
+                        Button("Use local storage on next launch") { settings.value.cloudSync = false }
+                    }
                 }
+                if showingOpening {
+                    OpeningAnimation {
+                        withAnimation(.easeOut(duration: 0.25)) { showingOpening = false }
+                    }
+                    .ignoresSafeArea()
+                    .statusBarHidden()
+                    .transition(.opacity)
+                    .zIndex(1)
+                }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                // A background interruption completes the opening permanently
+                // for this process, so foregrounding never starts it again.
+                if phase == .background { showingOpening = false }
             }
         }
         .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) { await performBackgroundRefresh() }

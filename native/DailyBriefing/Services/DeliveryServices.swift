@@ -31,7 +31,7 @@ import WidgetKit
     }
 }
 @MainActor enum BackgroundRefresh {
-    static let identifier = "com.example.DailyBriefing.refresh"
+    static let identifier = "com.dailybriefing.7hl7y5sp24.refresh"
     static func cancel() { BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: identifier) }
     static func schedule(at date: Date?) throws {
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: identifier)
