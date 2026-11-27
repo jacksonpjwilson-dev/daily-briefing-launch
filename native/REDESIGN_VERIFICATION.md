@@ -17,7 +17,9 @@ Branch: codex/native-daily-briefing. Baseline: a45b68e.
   then Xcode exited 75 with BUILD INTERRUPTED and operation stacks. Full log:
   stage2-interrupted-build.log. This is not a passing build or observed app crash.
 - Device Hub listed the paired iPhone 16 Plus and dedicated Daily Briefing QA
-  simulator. Current deployment workflow reports transport localNetwork.
+  simulator. Deployment attempt detected transport localNetwork, then exited 75 after its
+  full 15-minute Xcode wait: PENDING, another project is still using Xcode.
+  Signed compilation, signing checks, install and launch were not reached.
 
 ## Implemented, awaiting interactive acceptance
 
@@ -80,3 +82,17 @@ Opening.mp4 and native launch screen remain unchanged. Existing preferences merg
 additively; unknown nested planner versions and invalid dates use recovery instead
 of being discarded. No uninstall, simulator erase, credential change, production
 change, global cache clearing or unrelated-process termination performed.
+
+## Published checkpoint / deployment outcome
+
+Implementation: 4e5810e0837c91731335f0f9e9a5d395024007b5 on
+codex/native-daily-briefing, published through the GitHub connector with exact
+file-tree SHA verification and clean local-branch alignment. No merge or
+production change. The current application on the phone was not replaced by
+this redesign attempt. Updated physical-iPhone readiness is unconfirmed until
+signed build and launch succeed. Deployment log:
+native/artifacts/redesign/stage2-deployment.log (exit 75).
+
+No Daily Briefing build/deployment remains running. Another project's Logbook
+FullSuite held the Xcode slot. Resume after that job finishes; preserve the
+shared lock and do not terminate it or reset simulators.

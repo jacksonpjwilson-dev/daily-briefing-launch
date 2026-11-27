@@ -69,7 +69,7 @@ local branch aligned only after identical-tree verification.
    review/dismiss, move/resize handles, MapKit routes/buffers implemented. All
    saves require user action. Validate interactive paths before deployment.
 5. Expanded package suite passed 59 tests, including recovery/version, explicit
-   durations, deadlines, stable series and grid ordering. No redesign deployment yet; a checkpoint commit is being saved with acceptance explicitly pending.
+   durations, deadlines, stable series and grid ordering. No redesign deployment yet. Implementation checkpoint 4e5810e is published with acceptance explicitly pending.
 
 ## Resume exactly here
 
@@ -77,14 +77,16 @@ The full stage 2 build compiled new screens without source errors, but Xcode
 returned 75 / BUILD INTERRUPTED. Its log is stage2-interrupted-build.log; the
 original passing build is stage1-build-passed.log. The incremental retry wrapper
 was canceled while waiting (only our Python wrapper; no Xcode process killed).
-The required python3 ci/deploy-iphone.py is now the sole Daily Briefing queue,
-with the shared lock and 15-minute existing-job wait. It detected the iPhone over
-localNetwork. Another project's Logbook FullSuite UI test is currently active.
-Do not start another Daily Briefing job until this attempt finishes. Local
+The required python3 ci/deploy-iphone.py detected the iPhone over localNetwork,
+then waited 15 minutes for existing Xcode jobs and EXITED 75: PENDING, another
+project is still using Xcode. Log: native/artifacts/redesign/stage2-deployment.log.
+Logbook FullSuite was still active. No Daily Briefing job remains running.
+Signed build, signing verification, install and launch were NOT reached. Local
 Swift package runs need escalated compiler cache access; sandbox-only invocation
 failed before tests. stage2-tests.log holds 59 passing tests.
 
-Check build queue/session, compile new files and fix errors. Then capture Today,
+Check that Logbook has released Xcode before starting ONE incremental build
+under the shared lock with RedesignSimulator DerivedData and jobs=2. Capture Today,
 Briefing, Settings, event detail, dashboard edit mode; compare native screenshots
 with approved references. Verify permissions/offline/persistence/interactive
 editing, suggestions and dates. Run final package tests and signed deployment
@@ -147,3 +149,19 @@ DAILY_BRIEFING_SIMULATOR_ARTIFACTS. Use the dedicated Daily Briefing Local QA
 simulator and the RedesignSimulator app bundle; never reuse Logbook's simulator.
 Python AST and Swift frontend syntax checks passed. These do not replace Xcode
 type checking or UI verification. Preserve stage1-build-passed.log as baseline.
+
+## Latest outcome and next work
+
+Implementation checkpoint published and local branch aligned to identical tree:
+4e5810e0837c91731335f0f9e9a5d395024007b5. This document-only follow-up records the
+queue result and does not require another deployment. No app source changed
+after the checkpoint's 59-test result and partial compilation.
+
+Next: obtain a full successful incremental simulator build; capture corrected
+Today, Briefing, settings, detail and edit mode; verify taps, date-specific content,
+local data entry/persistence and offline relaunch; inspect compact commute-module
+labels and historical/current audio wording during visual QA. Confirm source
+permission revocation and native edits. Run separate Watch scheme if needed,
+then rerun the existing deployment workflow when Xcode is free. Do not rerun an
+identical queue against the same still-active Logbook job without a state change.
+No new XCTest UI run was started; manual UI results remain separate and pending.
