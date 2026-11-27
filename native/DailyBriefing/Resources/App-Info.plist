@@ -21,9 +21,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Include events from calendars you select in your daily briefing.</string>
+	<string>Include selected calendars and save event edits when you choose to edit or add an event.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Include your outstanding reminders in your briefing.</string>
+	<string>Include, add, edit and complete reminders when you choose those actions.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Request weather near your current location.</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
@@ -44,6 +44,10 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>logbook</string>
 	</array>
 	<key>CFBundleURLTypes</key>
 	<array>

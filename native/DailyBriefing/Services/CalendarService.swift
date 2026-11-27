@@ -34,11 +34,13 @@ import Foundation
                         title: event.title ?? "Calendar event", detail: [event.location, event.isAllDay ? "All day" : nil].compactMap { $0 }.joined(separator: " · "),
                         date: event.startDate, end: event.endDate, url: event.url, source: event.calendar.title,
                         isShift: preferences.scheduleSource == "calendar" && !event.isAllDay && event.calendar.calendarIdentifier == preferences.workCalendarID,
-                        isAllDay: event.isAllDay, origin: .calendar, calendarIdentifier: event.calendar.calendarIdentifier, eventIdentifier: event.eventIdentifier)
+                        isAllDay: event.isAllDay, origin: .calendar, calendarIdentifier: event.calendar.calendarIdentifier, eventIdentifier: event.eventIdentifier, seriesIdentifier: event.calendarItemIdentifier)
                 }
             }
         }
-        return ManualSchedule.resolve(calendarItems: items, shifts: preferences.manualShifts, from: start, to: end, calendar: .autoupdatingCurrent)
+        let local = preferences.planner.blocks.filter { !$0.suggested && $0.start < end && $0.end > start }.map(\.item)
+        return (ManualSchedule.resolve(calendarItems: items, shifts: preferences.manualShifts, from: start, to: end, calendar: .autoupdatingCurrent) + local)
+            .sorted { ($0.date ?? .distantPast) < ($1.date ?? .distantPast) }
     }
     func event(id: String) -> EKEvent? { resolvedEvents[id] }
     func reconcileLegacy(_ snapshot: BriefingSnapshot, preferences: AppPreferences) -> BriefingSnapshot {
@@ -53,7 +55,7 @@ import Foundation
                 guard let event = legacyEvents[eventID] ?? store.event(withIdentifier: eventID), selected.contains(event.calendar.calendarIdentifier) else { continue }
                 legacyEvents[eventID] = event
                 let oldID = item.id
-                item.origin = .calendar; item.calendarIdentifier = event.calendar.calendarIdentifier; item.eventIdentifier = event.eventIdentifier
+                item.origin = .calendar; item.calendarIdentifier = event.calendar.calendarIdentifier; item.eventIdentifier = event.eventIdentifier; item.seriesIdentifier = event.calendarItemIdentifier
                 // A non-recurring record can be rekeyed without guessing an occurrence date.
                 if !event.hasRecurrenceRules && !event.isDetached {
                     item.id = CalendarIdentity.id(calendar: event.calendar.calendarIdentifier, item: event.calendarItemIdentifier, occurrence: nil)

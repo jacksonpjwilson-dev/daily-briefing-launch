@@ -64,17 +64,15 @@ struct RootView: View {
     @Bindable var controller: BriefingController
     @Bindable var settings: SettingsStore
     @Environment(\.scenePhase) private var scenePhase
-    @State private var selectedTab = 0
+    private var plannerPreview: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-planner-preview")
+        #else
+        false
+        #endif
+    }
     var body: some View {
-        TabView(selection: $selectedTab) {
-            NavigationStack { DashboardView(controller: controller, settings: settings) }
-                .tabItem { Label("Today", systemImage: "sun.max.fill") }.tag(0)
-            NavigationStack { HistoryView(controller: controller) }
-                .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }.tag(1)
-            NavigationStack { SettingsView(settings: settings, controller: controller) }
-                .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }.tag(2)
-        }
-        .tint(.cyan)
+        PlannerShell(controller: controller, settings: settings, example: plannerPreview)
         .task {
             controller.calendar.reload()
             IntentRouter.consume(into: controller)
@@ -95,7 +93,7 @@ struct RootView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name.NSSystemTimeZoneDidChange)) { _ in Task { await controller.refresh() } }
         .onReceive(NotificationCenter.default.publisher(for: IntentRouter.notification)) { _ in
-            selectedTab = 0; IntentRouter.consume(into: controller)
+            IntentRouter.consume(into: controller)
         }
         .onChange(of: controller.location.status) { _, _ in Task { await controller.tick() } }
         .onChange(of: controller.location.location?.timestamp) { _, _ in
@@ -112,7 +110,6 @@ struct RootView: View {
         }
         .onOpenURL { url in
             guard url.scheme == "dailybriefing" else { return }
-            selectedTab = 0
             if url.host == "refresh" { Task { await controller.refresh() } }
             else { controller.route = SectionKind(rawValue: url.host ?? "") }
         }

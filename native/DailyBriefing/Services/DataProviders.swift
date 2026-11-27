@@ -89,6 +89,10 @@ struct WeatherProvider {
             items.append(BriefingItem(id: "weather.day.\(day.date.timeIntervalSince1970)", title: "High \(temperature(day.highTemperature)) · Low \(temperature(day.lowTemperature))",
                 detail: "Precipitation \(Int(day.precipitationChance * 100))%", date: day.date, source: "Apple Weather"))
         }
+        if let today=weather.dailyForecast.forecast.first(where:{ Calendar.current.isDate($0.date,inSameDayAs:Date()) }) {
+            if let sunrise=today.sun.sunrise { items.append(BriefingItem(id:"weather.sunrise",title:"Sunrise",date:sunrise,source:"Apple Weather")) }
+            if let sunset=today.sun.sunset { items.append(BriefingItem(id:"weather.sunset",title:"Sunset",date:sunset,source:"Apple Weather")) }
+        }
         items += weather.hourlyForecast.forecast.filter { $0.date >= Date() && Calendar.autoupdatingCurrent.isDate($0.date, inSameDayAs: targetDay) }.prefix(6).map {
             BriefingItem(id: "weather.hour.\($0.date.timeIntervalSince1970)", title: temperature($0.temperature), detail: "\($0.condition.description) · Rain \(Int($0.precipitationChance * 100))%", date: $0.date, source: "Apple Weather")
         }

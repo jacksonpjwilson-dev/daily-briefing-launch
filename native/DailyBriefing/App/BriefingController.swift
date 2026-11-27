@@ -60,7 +60,7 @@ import WidgetKit
         return SnapshotAccessPolicy(enabled: settings.recoveryRequired ? [] : Set(p.sectionOrder).subtracting(p.hiddenSections),
             calendarAllowed: calendar.status == .fullAccess, remindersAllowed: calendar.remindersStatus == .fullAccess,
             locationAllowed: [.authorizedAlways, .authorizedWhenInUse].contains(location.status),
-            calendarIDs: ids, manualIDs: Set(p.manualShifts.filter { $0.end > $0.start }.map { $0.id.uuidString }),
+            calendarIDs: ids, manualIDs: Set(p.manualShifts.filter { $0.end > $0.start }.map { $0.id.uuidString }).union(p.planner.blocks.filter { !$0.suggested }.map(\.id)),
             aiAllowed: p.aiConsent, sourceVersions: settings.sourceVersions, deniedKinds: denied)
     }
     func visible(_ snapshot: BriefingSnapshot, historical: Bool = false) -> BriefingSnapshot {

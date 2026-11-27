@@ -1,6 +1,7 @@
 import Foundation
 
 public struct AppPreferences: Codable, Equatable, Sendable {
+    public var planner = PlannerPreferences()
     public var name = "Jackson"
     public var scheduling = SchedulingPreferences()
     public var notificationPolicy = NotificationPolicy()
@@ -32,7 +33,7 @@ public struct AppPreferences: Codable, Equatable, Sendable {
 public extension AppPreferences {
     static func changedSources(from old: Self, to new: Self) -> Set<SectionKind> {
         var changed = old.hiddenSections.symmetricDifference(new.hiddenSections)
-        if old.calendarIDs != new.calendarIDs || old.workCalendarID != new.workCalendarID || old.scheduleSource != new.scheduleSource || old.manualShifts != new.manualShifts || old.scheduling != new.scheduling { changed.insert(.schedule) }
+        if old.calendarIDs != new.calendarIDs || old.workCalendarID != new.workCalendarID || old.scheduleSource != new.scheduleSource || old.manualShifts != new.manualShifts || old.scheduling != new.scheduling || old.planner.blocks != new.planner.blocks { changed.insert(.schedule) }
         if old.fahrenheit != new.fahrenheit { changed.insert(.weather) }
         if old.newsFeed != new.newsFeed || old.newsTopics != new.newsTopics { changed.insert(.news) }
         if old.airports != new.airports { changed.insert(.aviation) }
@@ -78,12 +79,17 @@ public enum PreferencesCodec {
         var preferences = try JSONDecoder().decode(AppPreferences.self, from: JSONSerialization.data(withJSONObject: merge(defaults, payload)))
         preferences.sectionOrder = preferences.sectionOrder.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
         preferences.sectionOrder += SectionKind.allCases.filter { !preferences.sectionOrder.contains($0) }
+        guard preferences.planner.version == 1 else { throw StoredDataError.unsupportedVersion(preferences.planner.version) }
+        preferences.planner.normalizeModules()
         preferences.retentionDays = min(365, max(7, preferences.retentionDays))
         preferences.scheduling.leadMinutes = min(240, max(0, preferences.scheduling.leadMinutes))
         preferences.scheduling.weekdayMinute = min(1439, max(0, preferences.scheduling.weekdayMinute))
         preferences.scheduling.weekendMinute = min(1439, max(0, preferences.scheduling.weekendMinute))
         guard preferences.manualShifts.allSatisfy({ $0.start.timeIntervalSince1970.isFinite && $0.end > $0.start }) else {
             throw StoredDataError.invalidDocument("A saved manual shift has invalid dates.")
+        }
+        guard preferences.planner.blocks.allSatisfy({ $0.start.timeIntervalSince1970.isFinite && $0.end > $0.start }) else {
+            throw StoredDataError.invalidDocument("A saved time block has invalid dates. The original settings are preserved.")
         }
         var document = PreferencesDocument(preferences: preferences)
         if version == 2, let versions = json["sourceVersions"] {

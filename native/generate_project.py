@@ -16,12 +16,13 @@ base = {'CFBundleDevelopmentRegion':'en','CFBundleExecutable':'$(EXECUTABLE_NAME
         'CFBundleName':'$(PRODUCT_NAME)','CFBundlePackageType':'$(PRODUCT_BUNDLE_PACKAGE_TYPE)',
         'CFBundleShortVersionString':'1.0','CFBundleVersion':'1'}
 app = dict(base, CFBundleDisplayName='Daily Briefing', LSRequiresIPhoneOS=True,
-    NSCalendarsFullAccessUsageDescription='Include events from calendars you select in your daily briefing.',
-    NSRemindersFullAccessUsageDescription='Include your outstanding reminders in your briefing.',
+    NSCalendarsFullAccessUsageDescription='Include selected calendars and save event edits when you choose to edit or add an event.',
+    NSRemindersFullAccessUsageDescription='Include, add, edit and complete reminders when you choose those actions.',
     NSLocationWhenInUseUsageDescription='Request weather near your current location.',
     BGTaskSchedulerPermittedIdentifiers=['com.dailybriefing.7hl7y5sp24.refresh'],
     UIBackgroundModes=['fetch','audio'], NSSupportsLiveActivities=True, WeatherKitConfigured=False,
     UILaunchStoryboardName='LaunchScreen', UISupportedInterfaceOrientations=['UIInterfaceOrientationPortrait'],
+    LSApplicationQueriesSchemes=['logbook'],
     CFBundleURLTypes=[{'CFBundleURLName':'DailyBriefing','CFBundleURLSchemes':['dailybriefing']}])
 plist(SOURCE/'Resources/App-Info.plist', app)
 plist(SOURCE/'Resources/Widgets-Info.plist', dict(base, CFBundleDisplayName='Daily Briefing Widgets', NSExtension={'NSExtensionPointIdentifier':'com.apple.widgetkit-extension'}))

@@ -35,16 +35,18 @@ public struct BriefingItem: Codable, Identifiable, Hashable, Sendable {
     public var origin: ItemOrigin?
     public var calendarIdentifier: String?
     public var eventIdentifier: String?
+    public var seriesIdentifier: String?
+    public var plannerCategory: String?
     public var sourceExpiresAt: Date?
     public init(id: String = UUID().uuidString, title: String, detail: String = "", date: Date? = nil,
                 end: Date? = nil, url: URL? = nil, source: String, isShift: Bool = false, attributionImageURL: URL? = nil, isAllDay: Bool = false, origin: ItemOrigin? = nil,
-                calendarIdentifier: String? = nil, eventIdentifier: String? = nil, sourceExpiresAt: Date? = nil) {
+                calendarIdentifier: String? = nil, eventIdentifier: String? = nil, seriesIdentifier: String? = nil, plannerCategory: String? = nil, sourceExpiresAt: Date? = nil) {
         self.id = id; self.title = title; self.detail = detail; self.date = date
         self.end = end; self.url = url; self.source = source; self.isShift = isShift; self.attributionImageURL = attributionImageURL
-        self.isAllDay = isAllDay; self.origin = origin; self.calendarIdentifier = calendarIdentifier; self.eventIdentifier = eventIdentifier; self.sourceExpiresAt = sourceExpiresAt
+        self.isAllDay = isAllDay; self.origin = origin; self.calendarIdentifier = calendarIdentifier; self.eventIdentifier = eventIdentifier; self.seriesIdentifier = seriesIdentifier; self.plannerCategory = plannerCategory; self.sourceExpiresAt = sourceExpiresAt
     }
     private enum CodingKeys: String, CodingKey {
-        case id, title, detail, date, end, url, source, attributionImageURL, isShift, isAllDay, origin, calendarIdentifier, eventIdentifier, sourceExpiresAt
+        case id, title, detail, date, end, url, source, attributionImageURL, isShift, isAllDay, origin, calendarIdentifier, eventIdentifier, seriesIdentifier, plannerCategory, sourceExpiresAt
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -57,6 +59,8 @@ public struct BriefingItem: Codable, Identifiable, Hashable, Sendable {
         origin = try c.decodeIfPresent(ItemOrigin.self, forKey: .origin)
         calendarIdentifier = try c.decodeIfPresent(String.self, forKey: .calendarIdentifier)
         eventIdentifier = try c.decodeIfPresent(String.self, forKey: .eventIdentifier)
+        seriesIdentifier = try c.decodeIfPresent(String.self, forKey: .seriesIdentifier)
+        plannerCategory = try c.decodeIfPresent(String.self, forKey: .plannerCategory)
         sourceExpiresAt = try c.decodeIfPresent(Date.self, forKey: .sourceExpiresAt)
     }
 }
