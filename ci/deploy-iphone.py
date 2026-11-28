@@ -140,7 +140,7 @@ def deploy(initial):
          "-destination", "platform=iOS,id=" + hardware["udid"],
          "-derivedDataPath", str(DERIVED), "-allowProvisioningUpdates",
          "-allowProvisioningDeviceRegistration", "DEVELOPMENT_TEAM=" + TEAM,
-         "CODE_SIGN_STYLE=Automatic", "build"], RESULTS / "build.log", timeout=1800)
+         "CODE_SIGN_STYLE=Automatic", "-jobs", "2", "build"], RESULTS / "build.log", timeout=1800)
     if source_digest() != fingerprint:
         raise RuntimeError("Application sources changed during validation/build; rerun before installation.")
     app = DERIVED / "Build/Products/Debug-iphoneos/DailyBriefing.app"

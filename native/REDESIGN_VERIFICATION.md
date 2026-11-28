@@ -1,4 +1,33 @@
-# Redesign verification record — in progress
+# Redesign verification record — device deployment complete
+
+## November 28 release result
+
+| Stage | Result |
+| --- | --- |
+| Generated project | Passed: 4 targets, 173 objects, reproducible generation |
+| Native package tests | 59 passed, zero failures |
+| Signed iPhone/widget/Watch/Watch-widget build | Passed after limiting Xcode to two jobs |
+| Deep strict signature / compiled icon / bundled video / launch screen | Passed |
+| In-place iPhone 16 Plus installation | Passed over localNetwork / Wi-Fi |
+| Launch and exact process survival | Passed, 20 seconds |
+| Opening animation | Observed on physical cold relaunch; process remained running |
+| Today visual / full functional acceptance | Still pending |
+
+Application checkpoint installed: 6848daff88af9ee1547b02e357e630f28d7029e5,
+version 1.0 (1). User data was retained by installation over the same signed
+bundle; no data erasure or credential change. Physical Watch installation and
+real provider integrations remain unverified.
+
+The initial signed build failed with inability to spawn swift-frontend:
+Resource temporarily unavailable. Preserved build-resource-limit.log and fixed
+build concurrency in ci/deploy-iphone.py (-jobs 2). The successful attempt is
+release-retry.log, build.log, codesign.log, install.json, launch.json and
+last-success.json under native/artifacts/iphone-deployment (private, not committed).
+Device Hub showed the approved newspaper intro after relaunch, then another app;
+a subsequent process query confirmed Daily Briefing remained alive. No Today
+screenshot or tap result is claimed from that observation.
+
+The previous queue and interrupted-build outcomes below remain historical evidence.
 
 This is a working evidence record, not final acceptance or visual approval.
 Branch: codex/native-daily-briefing. Baseline: a45b68e.

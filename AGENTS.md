@@ -35,7 +35,8 @@ and TestFlight uploads require separate authorization.
 Use the shared cross-project lock at /tmp/codex-xcode-deployment.lock (override
 with CODEX_XCODE_LOCK). The deployment script waits for this lock and existing
 Xcode jobs for up to 15 minutes, then reports pending. Keep builds in this
-project's DerivedData. Never terminate another project's process or clear
+project's DerivedData. Limit local Xcode builds to two jobs (`-jobs 2`), as
+enforced by the deployment script, to avoid compiler process exhaustion. Never terminate another project's process or clear
 global caches. Other projects must adopt the same lock to coordinate future jobs.
 
 Approved Daily Briefing artwork is native/Artwork/DailyBriefing-approved.png.

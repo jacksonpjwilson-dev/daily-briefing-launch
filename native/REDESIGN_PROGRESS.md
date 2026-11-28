@@ -1,5 +1,29 @@
 # Approved redesign progress
 
+## Current release status — November 28, 2026
+
+The redesign is now installed in place on the paired iPhone 16 Plus over
+localNetwork (Wi-Fi). Project validation and all 59 package tests passed. The
+signed device build completed for iPhone, widgets, Watch and Watch widgets;
+strict deep codesign verification passed. Icon/video/native launch screen checks
+passed. Installation and launch succeeded; the exact launched PID survived the
+20-second deployment check. The approved opening animation was also observed
+on a separate cold relaunch, and that process remained running. The viewer then
+showed another app, so Today visual confirmation is still outstanding.
+
+Installed application source checkpoint: 6848daff88af9ee1547b02e357e630f28d7029e5;
+version 1.0 (1), stable bundle com.dailybriefing.7hl7y5sp24. No uninstall or data
+reset. Logs are private/uncommitted under native/artifacts/iphone-deployment.
+
+The first device build failed to spawn swift-frontend with Resource temporarily
+unavailable. Its log is build-resource-limit.log. Added -jobs 2 to the reusable
+deployment script; the retry succeeded. Current outcome: release-retry.log and
+last-success.json. Earlier pending/interrupted records below are historical.
+
+Remaining work concerns visual/interactive acceptance, provider integrations and
+physical Watch verification, not installation. Do not claim comprehensive UI QA
+from process survival. No app source changed during or after successful deployment.
+
 ## Task and baseline
 
 Branch codex/native-daily-briefing, baseline a45b68e. Working tree was clean.
